@@ -1,0 +1,224 @@
+<div class="flex flex-col items-center" style="perspective: 800px;">
+  <div
+    class="scratch-card-3d relative"
+    style="width: 340px; height: 280px; transform: rotateX(2deg) rotateY(-1deg); transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);"
+    id="scratch-card-3d"
+  >
+    <!-- Back face (depth shadow) -->
+    <div class="absolute inset-0 rounded-2xl bg-white border border-[#e7e5e4] shadow-[0_4px_16px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.04)]" style="transform: translateZ(-8px);"></div>
+
+    <!-- Front face -->
+    <div class="absolute inset-0 rounded-2xl bg-white border border-[#e7e5e4] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <!-- What's revealed underneath -->
+      <div class="absolute inset-0 flex items-center justify-center bg-[#fafafa] rounded-2xl">
+        <div class="flex flex-col items-center gap-1 px-5 text-center" itemscope itemtype="https://schema.org/Thing">
+          <div class="w-[120px] h-[96px] mb-1">
+            <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" role="img" aria-labelledby="scratch-illustration-title">
+              <title id="scratch-illustration-title">Father and Daughter illustration</title>
+              <!-- Father -->
+              <circle cx="85" cy="42" r="16" fill="#0c0a09" opacity="0.8"/>
+              <path d="M55 120 L55 78C55 70 63 65 72 65L98 65C107 65 115 70 115 78L115 120" fill="#0c0a09" opacity="0.8"/>
+              <!-- Daughter -->
+              <circle cx="135" cy="58" r="12" fill="#0c0a09" opacity="0.7"/>
+              <path d="M115 120 L115 88C115 82 121 78 128 78L142 78C149 78 155 82 155 88L155 120" fill="#0c0a09" opacity="0.7"/>
+              <!-- Heart -->
+              <path d="M104 36C104 32 108 30 110 33C112 30 116 32 116 36C116 42 110 46 110 46C110 46 104 42 104 36Z" fill="#e8b8c4" opacity="0.9"/>
+            </svg>
+          </div>
+          <h2 class="font-['EB_Garamond','Times_New_Roman',serif] text-[22px] font-light tracking-[-0.22px] leading-[1.2] text-[#0c0a09] m-0" itemprop="name">Father & Daughter</h2>
+          <span class="font-['Inter'] text-[13px] font-normal italic tracking-[0.13px] text-[#777169] lowercase" itemprop="description">some bonds are forever</span>
+        </div>
+      </div>
+
+      <!-- Scratch canvas overlay -->
+      <canvas
+        class="scratch-canvas absolute inset-0 w-full h-full rounded-2xl cursor-pointer touch-none"
+        id="scratch-canvas"
+        aria-label="Scratch to reveal"
+      ></canvas>
+
+      <!-- Label -->
+      <span class="scratch-label absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-['Inter'] text-xs font-semibold tracking-[0.96px] uppercase text-[#0c0a09] opacity-35 pointer-events-none transition-opacity duration-300">scratch to reveal</span>
+    </div>
+  </div>
+
+  <!-- Floor shadow -->
+  <div class="w-[280px] h-4 mt-1 rounded-full" style="background: radial-gradient(ellipse, rgba(0,0,0,0.06) 0%, transparent 70%);"></div>
+</div>
+
+<style>
+  .scratch-card-3d:hover {
+    transform: rotateX(0deg) rotateY(0deg) translateY(-2px) !important;
+  }
+</style>
+
+<script>
+  function initScratchCard() {
+    const canvas = document.getElementById('scratch-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const label = canvas.parentElement?.querySelector('.scratch-label') as HTMLElement | null;
+    const card3d = document.getElementById('scratch-card-3d') as HTMLElement | null;
+
+    void function(c: HTMLCanvasElement, cx: CanvasRenderingContext2D) {
+      function sizeCanvas(): boolean {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = c.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return false;
+        c.width = rect.width * dpr;
+        c.height = rect.height * dpr;
+        cx.setTransform(1, 0, 0, 1, 0, 0);
+        cx.scale(dpr, dpr);
+        return true;
+      }
+
+      function drawOverlay() {
+        const w = c.width / (window.devicePixelRatio || 1);
+        const h = c.height / (window.devicePixelRatio || 1);
+
+        cx.fillStyle = '#e7e5e4';
+        cx.fillRect(0, 0, w, h);
+
+        const grad = cx.createRadialGradient(w / 2, h * 0.3, 0, w / 2, h / 2, w * 0.7);
+        grad.addColorStop(0, 'rgba(167,229,211,0.5)');
+        grad.addColorStop(0.5, 'rgba(167,229,211,0.2)');
+        grad.addColorStop(1, 'rgba(200,200,195,0.3)');
+        cx.fillStyle = grad;
+        cx.fillRect(0, 0, w, h);
+
+        const shimmer = cx.createLinearGradient(0, 0, w, h);
+        shimmer.addColorStop(0, 'rgba(255,255,255,0.15)');
+        shimmer.addColorStop(0.4, 'rgba(255,255,255,0.05)');
+        shimmer.addColorStop(0.6, 'rgba(255,255,255,0.1)');
+        shimmer.addColorStop(1, 'rgba(255,255,255,0.02)');
+        cx.fillStyle = shimmer;
+        cx.fillRect(0, 0, w, h);
+
+        cx.fillStyle = 'rgba(0,0,0,0.035)';
+        const dotCount = Math.floor((w * h) / 100);
+        for (let i = 0; i < dotCount; i++) {
+          const x = Math.random() * w;
+          const y = Math.random() * h;
+          cx.beginPath();
+          cx.arc(x, y, Math.random() * 1.2 + 0.2, 0, Math.PI * 2);
+          cx.fill();
+        }
+      }
+
+      if (!sizeCanvas()) {
+        requestAnimationFrame(() => {
+          if (!sizeCanvas()) {
+            setTimeout(() => sizeCanvas(), 50);
+          } else {
+            drawOverlay();
+          }
+        });
+      } else {
+        drawOverlay();
+      }
+
+      let isDrawing = false;
+
+      function scratch(x: number, y: number) {
+        cx.globalCompositeOperation = 'destination-out';
+        const brushSize = 32;
+        cx.beginPath();
+        cx.arc(x, y, brushSize, 0, Math.PI * 2);
+        cx.fill();
+
+        for (let i = 0; i < 4; i++) {
+          const ox = x + (Math.random() - 0.5) * 24;
+          const oy = y + (Math.random() - 0.5) * 24;
+          cx.beginPath();
+          cx.arc(ox, oy, Math.random() * 14 + 5, 0, Math.PI * 2);
+          cx.fill();
+        }
+
+        if (label && !label.classList.contains('hidden')) {
+          label.classList.add('hidden');
+        }
+        if (card3d) {
+          card3d.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(-2px)';
+        }
+
+        const w = c.width / (window.devicePixelRatio || 1);
+        const h = c.height / (window.devicePixelRatio || 1);
+        const imageData = cx.getImageData(0, 0, w * (window.devicePixelRatio || 1), h * (window.devicePixelRatio || 1));
+        let transparent = 0;
+        for (let i = 3; i < imageData.data.length; i += 4) {
+          if (imageData.data[i] === 0) transparent++;
+        }
+        if (transparent / (imageData.data.length / 4) > 0.45) {
+          finishReveal();
+        }
+      }
+
+      function finishReveal() {
+        c.style.pointerEvents = 'none';
+        const w = c.width / (window.devicePixelRatio || 1);
+        const h = c.height / (window.devicePixelRatio || 1);
+        cx.globalCompositeOperation = 'destination-out';
+
+        const interval = setInterval(() => {
+          for (let i = 0; i < 5; i++) {
+            cx.beginPath();
+            cx.arc(Math.random() * w, Math.random() * h, 40, 0, Math.PI * 2);
+            cx.fill();
+          }
+          const imageData = cx.getImageData(0, 0, w * (window.devicePixelRatio || 1), h * (window.devicePixelRatio || 1));
+          let remaining = 0;
+          for (let i = 3; i < imageData.data.length; i += 4) {
+            if (imageData.data[i] > 0) remaining++;
+          }
+          if (remaining / (imageData.data.length / 4) < 0.02) {
+            cx.clearRect(0, 0, w * (window.devicePixelRatio || 1), h * (window.devicePixelRatio || 1));
+            clearInterval(interval);
+          }
+        }, 40);
+      }
+
+      function getPos(e: MouseEvent | Touch) {
+        const r = c.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      c.addEventListener('mousedown', (e: MouseEvent) => {
+        isDrawing = true;
+        const pos = getPos(e);
+        scratch(pos.x, pos.y);
+      });
+      window.addEventListener('mousemove', (e: MouseEvent) => {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        scratch(pos.x, pos.y);
+      });
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+
+      c.addEventListener('touchstart', (e: TouchEvent) => {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e.touches[0]);
+        scratch(pos.x, pos.y);
+      }, { passive: false });
+      c.addEventListener('touchmove', (e: TouchEvent) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const pos = getPos(e.touches[0]);
+        scratch(pos.x, pos.y);
+      }, { passive: false });
+      c.addEventListener('touchend', () => { isDrawing = false; });
+    }(canvas, ctx);
+  }
+
+  // Defer init to ensure DOM is painted and layout is computed (thanks to indian unkil from utube)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      requestAnimationFrame(() => initScratchCard());
+    });
+  } else {
+    requestAnimationFrame(() => initScratchCard());
+  }
+</script>

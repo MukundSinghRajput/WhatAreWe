@@ -1,0 +1,80 @@
+---
+import ScratchCard from '../components/ScratchCard.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <main class="relative min-h-dvh bg-[#f5f5f5] overflow-hidden flex items-center justify-center">
+    <!-- Atmospheric gradient orbs -->
+    <div class="absolute w-[500px] h-[500px] rounded-full blur-[100px] opacity-[0.22] pointer-events-none top-[-150px] right-[-120px] animate-[orbDrift_20s_ease-in-out_infinite]" style="background: radial-gradient(circle at 50% 50%, #f4c5a8, transparent 70%);"></div>
+    <div class="absolute w-[400px] h-[400px] rounded-full blur-[90px] opacity-[0.20] pointer-events-none bottom-[-100px] left-[-90px] animate-[orbDrift_20s_ease-in-out_infinite]" style="background: radial-gradient(circle at 50% 50%, #a8c8e8, transparent 70%); animation-delay: -7s;"></div>
+    <div class="absolute w-[320px] h-[320px] rounded-full blur-[90px] opacity-[0.13] pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[orbDriftCenter_22s_ease-in-out_infinite]" style="background: radial-gradient(circle at 50% 50%, #c8b8e0, transparent 70%); animation-delay: -13s;"></div>
+
+    <section class="relative z-10 w-full max-w-[640px] flex flex-col items-center px-6 py-16">
+      <!-- Eyebrow badge -->
+      <span class="inline-block font-['Inter'] text-[11px] font-semibold tracking-[1.1px] uppercase text-[#777169] bg-[#f0efed] rounded-full px-3 py-1 mb-6">a quiet question</span>
+
+      <!-- Heading -->
+      <h1 class="font-['EB_Garamond','Times_New_Roman',serif] text-[68px] font-light leading-[1.03] tracking-[-2.04px] text-[#0c0a09] m-0 text-center">
+        what are we
+      </h1>
+
+      <!-- Subtle ink divider -->
+      <div class="w-12 h-px bg-[#d6d3d1] my-5"></div>
+
+      <!-- Subhead -->
+      <p class="font-['Inter'] text-[15px] font-normal leading-[1.5] tracking-[0.15px] text-[#777169] max-w-[380px] text-center m-0">
+        Scratch beneath the surface. Some things only reveal themselves with patience.
+      </p>
+
+      <!-- Curly arrow - darker stroke, thicker -->
+      <div class="my-4" aria-hidden="true">
+        <svg class="w-9 h-[72px] animate-[arrowBounce_2.2s_ease-in-out_infinite]" viewBox="0 0 72 144" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M36 6C36 30 36 38 36 44C36 50 16 56 16 64C16 72 56 72 56 80C56 88 36 94 36 104C36 112 36 118 36 126"
+            stroke="#8a8580"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            fill="none"
+            stroke-dasharray="5 4"
+          />
+          <path
+            d="M28 118L36 134L44 118"
+            stroke="#8a8580"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      <!-- Scratch card stage - tighter spacing -->
+      <ScratchCard />
+
+      <!-- Hint text -->
+      <p class="font-['Inter'] text-[12px] font-normal tracking-[0.12px] text-[#a8a29e] mt-5 italic m-0">
+        press &amp; drag across the card
+      </p>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  @keyframes orbDrift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(35px, -25px) scale(1.06); }
+    50% { transform: translate(-20px, 30px) scale(0.94); }
+    75% { transform: translate(-30px, -15px) scale(1.04); }
+  }
+  @keyframes orbDriftCenter {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    25% { transform: translate(-43%, -57%) scale(1.09); }
+    50% { transform: translate(-57%, -43%) scale(0.92); }
+    75% { transform: translate(-47%, -53%) scale(1.05); }
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); opacity: 0.7; }
+    50% { transform: translateY(8px); opacity: 1; }
+  }
+</style>
